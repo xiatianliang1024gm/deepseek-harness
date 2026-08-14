@@ -50,7 +50,7 @@
 
 `/help` 列出全部命令；TUI 注册 `/help`、`/clear`、`/palette`、`/reload`（EXPERIMENTAL，仅开发，仅空闲时）、`/resume`、`/status`、`/exit` 与 `/quit` 为 agent 作用域定义，插件命令生产者会动态加入自动补全与 `/help`。提交行开头的斜杠进入 `ctx.commands`；未知命令产生警告。Ctrl+C 或 Escape 取消运行中的回合，Ctrl+R 切换推理，Ctrl+L 重绘，Ctrl+D 在空闲时退出。Ctrl+O 在折叠预览、完整输出与隐藏之间循环工具卡片。编辑器上方的状态行报告从 session 事件推导的回合阶段——等待首个 token、思考、回复或执行工具——附带耗时与运行步数；steering 消息等待到达模型时会插入 `N queued` 徽标。
 
-## 颜色
+## 颜色 <a id="color"></a>
 
 TUI 发出的每个通用 SGR 码都位于一张表 `components/theme.ts` 的 `paletteSpec` 中；没有任何组件自行写转义序列。每种视觉含义只有一个角色：`dim` 是唯一的凹陷色调，`accent` 是唯一的交互强调，`brand` 是 DeepSeek 标记的标准 ANSI 回退，`success` 与 `error` 兼任 diff 的新增与删除行。颜色与属性分开类型化，因此 `bold(accent(x))` 可编译而 `accent(error(x))` 不能。运行 `/palette` 查看你的终端如何渲染每个角色。这些处理只使用前景色，因此不会与终端背景冲突。设置 `color: false` 可去除全部样式。
 
