@@ -64,6 +64,11 @@
       "@deepseek-ai/dsh-session-stats/client": ["./packages/session/session-stats/src/client.ts"],
       "@deepseek-ai/dsh-plan-mode/types": ["./packages/plan/plan-mode/src/types.ts"],
       "@deepseek-ai/dsh-plan-mode/client": ["./packages/plan/plan-mode/src/client.ts"],
+      "@deepseek-ai/dsh-tui/prompt": ["./packages/tui/tui/src/prompt.ts"],
+      "@deepseek-ai/dsh-tui": ["./packages/tui/tui/src"],
+      "@deepseek-ai/dsh-tui/invariant": ["./packages/tui/tui/src/invariant.ts"],
+      "@deepseek-ai/dsh-tui-app": ["./packages/bundle/tui/src"],
+      "@deepseek-ai/dsh-tui-app/invariant": ["./packages/bundle/tui/src/invariant.ts"],
       "@deepseek-ai/dsh-agent-presets/types": ["./packages/preset/agent-presets/src/types.ts"],
       "@deepseek-ai/dsh-pwsh-local": ["./packages/shell/pwsh-local/src/index.ts"],
       "@deepseek-ai/dsh-tool-pwsh": ["./packages/shell/tool-pwsh/src/index.ts"],
@@ -140,7 +145,8 @@
         "./packages/util/*/src/invariant.ts",
         "./packages/mcp/*/src/invariant.ts",
         "./packages/identity/*/src/invariant.ts",
-        "./packages/test-support/*/src/invariant.ts"
+        "./packages/test-support/*/src/invariant.ts",
+        "./packages/tui/*/src/invariant.ts"
       ],
       // host/client package names prefix the group dir (dsh-client-<dir>), so
       // the generic dsh-*/invariant list above cannot map them; strip the
@@ -271,6 +277,7 @@
         "./packages/mcp/*/src",
         "./packages/identity/*/src",
         "./packages/test-support/*/src",
+        "./packages/tui/*/src",
         "./packages/host/*/src",
         "./packages/client/*/src"
       ]
