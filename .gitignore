@@ -38,3 +38,6 @@ apps/web/dist/
 worktrees/
 .agents/worktrees/
 .typert-*/
+.smoke/
+.tc*.txt
+.tui-tests-tsconfig*.json
