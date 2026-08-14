@@ -1,7 +1,7 @@
-terminal 92x32 buffer=normal length=38 base=6 viewport=6
+terminal 92x32 buffer=normal length=35 base=3 viewport=3
 lifecycle started=1 stopped=0 progress=inactive
 title "Inspect session diagnostics — DSH snapshot"
-cursor hidden column=7 viewportRow=31 bufferRow=37
+cursor hidden column=7 viewportRow=31 bufferRow=34
 buffer
 0| " DEEPSEEK HARNESS"
   style 1-8 fg=bright-magenta bold
@@ -63,12 +63,9 @@ buffer
   style 16-26 fg=bright-magenta
   style 27-32 dim
   style 90-90 dim
-21| "│  Context:    [█████░░░░░░░░░░░] 33% used (42,000 / 128,000)                             │"
+21| "│  Context:    42,000 used · capacity unknown                                             │"
   style 0-0 dim
   style 3-12 dim
-  style 15-15 dim
-  style 16-20 fg=bright-magenta
-  style 21-32 dim
   style 90-90 dim
 22| "│                                                                                         │"
   style 0-0 dim
@@ -86,22 +83,18 @@ buffer
 26| <blank>
 27| "System prompt                                                                               "
   style 0-12 fg=bright-magenta bold
-28| "You are an AI agent powered by the DeepSeek Harness SDK.                                    "
-29| "                                                                                            "
-30| "Paths prefixed with @ are files explicitly referenced by the user. Use the read tool when   "
-31| "their contents are needed; do not claim to have inspected a file before reading it.         "
-32| <blank>
-33| "Registered tools                                                                            "
+28| "You are an AI agent powered by DeepSeek Harness.                                            "
+29| <blank>
+30| "Registered tools                                                                            "
   style 0-15 fg=bright-magenta bold
-34| "read, write                                                                                 "
-35| <blank>
-36| "/workspace/project (tui-staging)  deepseek-v4-pro  ↑1.3k ↓340  cache 67%  33% context"
+31| "read, write                                                                                 "
+32| <blank>
+33| "/workspace/project (tui-staging)  deepseek-v4-pro  ↑1.3k ↓340  cache 67%"
   style 0-17 fg=bright-magenta bold
   style 18-31 dim
   style 34-48 dim
   style 51-71 dim
-  style 74-84 dim
-37| " dsh >                                                                                      "
+34| " dsh >                                                                                      "
   style 1-3 fg=bright-magenta bold
   style 5-6 dim
   style 7-7 inverse

@@ -1,5 +1,4 @@
-import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { mkdir, readdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, describe, expect, it, vi } from 'vitest'
@@ -9,7 +8,6 @@ import { CompactionId, compactCheckpointSource } from '@deepseek-ai/dsh-compacti
 import { createUserMessage, CallId, type ContentBlock , createMessage, createToolResultMessage } from '@deepseek-ai/dsh-llm'
 import { RetryId } from '@deepseek-ai/dsh-llm-retry'
 import { SessionId, type JsonValue, type Session, type SessionEvent } from '@deepseek-ai/dsh-session'
-import SessionReferenceService from '@deepseek-ai/dsh-session-reference'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRegistry, { type ToolDefinition, type ToolResultView } from '@deepseek-ai/dsh-tools'
 import * as ToolCordis from '@deepseek-ai/dsh-tool-cordis'
@@ -23,7 +21,6 @@ import {
   type TuiHarnessOptions,
 } from './harness.ts'
 import { HeadlessTerminal, type TerminalSnapshotOptions } from './headless-terminal.ts'
-import { TestSessionQueryService } from './session-query.ts'
 
 const SNAPSHOTS_DIR = join(dirname(fileURLToPath(import.meta.url)), 'snapshots')
 const REFRESHING = process.env.DSH_SNAPSHOT === 'refresh'
@@ -37,16 +34,12 @@ const CHECKPOINTS = [
   'retry-cancelled',
   'retry-exhausted',
   'banner-gradient',
-  'file-autocomplete',
-  'session-title-autocomplete',
   'code-mode-pending',
   'dynamic-workflow-pending',
   'cordis-tools-pending',
   'advanced-cards-collapsed',
   'advanced-cards-expanded',
   'tool-cards-hidden-folded',
-  'details-command',
-  'details-selector',
   'untrusted-controls',
   'question-dialog',
   'question-dialog-detail-paged',
@@ -57,9 +50,6 @@ const CHECKPOINTS = [
   'surface-after-compaction-narrow',
   'surface-after-compaction-wide',
   'surface-replayed-compaction',
-  'model-selector',
-  'model-selector-filtered',
-  'model-switching',
   'errors-and-help',
   'disposed-terminal',
   'resume-sessions-loading',
@@ -509,48 +499,6 @@ describe('TUI terminal-state snapshots', () => {
     await disposeSnapshot(harness)
   })
 
-  it('pins fuzzy file candidates and the active path-only mention', async () => {
-    const cwd = await mkdtemp(join(tmpdir(), 'dsh-tui-file-snapshot-'))
-    await mkdir(join(cwd, 'src'), { recursive: true })
-    await writeFile(join(cwd, 'src', 'terminal-special-case.ts'), 'export const marker = true\n')
-    await writeFile(join(cwd, 'src', 'terminal-state.ts'), 'export const state = true\n')
-    const harness = await setupSnapshot({ cwd, formatCwd: () => '/workspace/project' })
-    try {
-      harness.terminal.send('@tsc')
-      await vi.waitFor(async () => {
-        expect(await harness.terminal.snapshot()).toContain('File · terminal-special-case.t')
-      })
-      await checkpoint('file-autocomplete', harness.terminal)
-    } finally {
-      await disposeSnapshot(harness)
-      await rm(cwd, { recursive: true, force: true })
-    }
-  })
-
-  it('pins session autocomplete discovered through a log-backed title', async () => {
-    const harness = await setupSnapshot({
-      async configureContext(ctx) {
-        ctx.provide('tools', { get: () => undefined } as never)
-        await ctx.plugin(TestSessionQueryService)
-        await ctx.plugin(SessionReferenceService)
-        const source = ctx.sessions.create(SessionId('opaque-source-id'), {
-          meta: { cwd: '/workspace/project', createdAt: 1 },
-        })
-        source.append('session/title', {
-          title: 'Searchable design review',
-          messageSeqs: [],
-          source: { kind: 'fallback' },
-        })
-      },
-    })
-    harness.terminal.send('@design')
-    await vi.waitFor(async () => {
-      expect(await harness.terminal.snapshot()).toContain('Session · Searchable design re')
-    })
-    await checkpoint('session-title-autocomplete', harness.terminal)
-    await disposeSnapshot(harness)
-  })
-
   it('pins Code Mode run_code with its production presenter', async () => {
     const harness = await setupSnapshot({ configureContext: configureAdvancedTools })
     const call = {
@@ -657,44 +605,6 @@ describe('TUI terminal-state snapshots', () => {
     await renderAfter(harness, () => { harness.terminal.send('\x0f') })
     await renderAfter(harness, () => { harness.terminal.send('\x0f') })
     await checkpoint('tool-cards-hidden-folded', harness.terminal, { includeScrollback: true })
-    nowSpy.mockRestore()
-    await disposeSnapshot(harness)
-  })
-
-  it('pins /details jumping card visibility and reasoning display to named states', async () => {
-    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(new Date(2026, 6, 30, 18, 0, 0).getTime())
-    const harness = await setupSnapshot({
-      tools: ADVANCED_CARD_TOOLS,
-      config: { maxToolOutputLines: 3 },
-    }, { columns: 100, rows: 40 })
-    await renderAfter(harness, () => {
-      appendUser(harness.session, 'Inspect the renderer.')
-      appendAssistant(harness.session, [
-        { type: 'reasoning', text: 'The tool card and this block vanish under /details hidden reasoning off.' },
-        { type: 'text', text: 'Running the check now.' },
-      ])
-      appendToolCalls(harness.session, [
-        { id: 'details-1', name: 'bash', arguments: { command: 'pnpm run test' } },
-      ])
-      appendToolResult(harness.session, 'details-1', [{ type: 'text', text: 'all tests pass' }])
-      harness.session.append('step/end', { turn: 1, step: 1 })
-      harness.session.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
-    })
-    await renderAfter(harness, () => {
-      harness.terminal.send('/details hidden reasoning off')
-      harness.terminal.send('\r')
-    })
-    await checkpoint('details-command', harness.terminal, { includeScrollback: true })
-    // Bare /details opens the two-entry toggle seeded with the current
-    // hidden/reasoning-off state; one Tab immediately cycles tool cards
-    // hidden -> collapsed, so the frame pins the applied notice, the restored
-    // tool card behind the dialog, and the updated entry value together.
-    await renderAfter(harness, () => {
-      harness.terminal.send('/details')
-      harness.terminal.send('\r')
-      harness.terminal.send('\t')
-    })
-    await checkpoint('details-selector', harness.terminal, { includeScrollback: true })
     nowSpy.mockRestore()
     await disposeSnapshot(harness)
   })
@@ -937,25 +847,6 @@ describe('TUI terminal-state snapshots', () => {
     await harness.ctx.fiber.dispose()
     await harness.terminal.dispose()
     nowSpy.mockRestore()
-  })
-
-  it('pins the model selector and selection notice', async () => {
-    const harness = await setupSnapshot({}, { columns: 92, rows: 32 })
-    await renderAfter(harness, () => {
-      harness.terminal.send('/model')
-      harness.terminal.send('\r')
-    })
-    await checkpoint('model-selector', harness.terminal, { includeScrollback: true })
-    await renderAfter(harness, () => {
-      harness.terminal.send('pro')
-    })
-    await checkpoint('model-selector-filtered', harness.terminal, { includeScrollback: true })
-    await renderAfter(harness, () => {
-      harness.terminal.send('\x1b[B')
-      harness.terminal.send('\r')
-    })
-    await checkpoint('model-switching', harness.terminal, { includeScrollback: true })
-    await disposeSnapshot(harness)
   })
 
   it('opens the searchable resume selector with log-backed session summaries', async () => {

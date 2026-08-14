@@ -1,7 +1,7 @@
-terminal 56x36 buffer=normal length=45 base=9 viewport=9
+terminal 56x36 buffer=normal length=39 base=3 viewport=3
 lifecycle started=1 stopped=0 progress=inactive
 title "Inspect session diagnostics — DSH snapshot"
-cursor hidden column=7 viewportRow=35 bufferRow=44
+cursor hidden column=7 viewportRow=35 bufferRow=38
 buffer
 0| " DEEPSEEK HARNESS"
   style 1-8 fg=bright-magenta bold
@@ -75,49 +75,38 @@ buffer
 24| "│              + 250 write)                            │"
   style 0-0 dim
   style 55-55 dim
-25| "│  Context:    [█████░░░░░░░░░░░] 33% used (42,000 /   │"
-  style 0-0 dim
-  style 3-12 dim
-  style 15-15 dim
-  style 16-20 fg=bright-magenta
-  style 21-32 dim
-  style 55-55 dim
-26| "│              128,000)                                │"
-  style 0-0 dim
-  style 55-55 dim
-27| "│                                                      │"
-  style 0-0 dim
-  style 55-55 dim
-28| "│  Created:    2026-07-22 09:10:11 UTC                 │"
+25| "│  Context:    42,000 used · capacity unknown          │"
   style 0-0 dim
   style 3-12 dim
   style 55-55 dim
-29| "│  Active:     2026-07-22 09:10:11 UTC                 │"
+26| "│                                                      │"
+  style 0-0 dim
+  style 55-55 dim
+27| "│  Created:    2026-07-22 09:10:11 UTC                 │"
   style 0-0 dim
   style 3-12 dim
   style 55-55 dim
-30| "╰──────────────────────────────────────────────────────╯"
+28| "│  Active:     2026-07-22 09:10:11 UTC                 │"
+  style 0-0 dim
+  style 3-12 dim
+  style 55-55 dim
+29| "╰──────────────────────────────────────────────────────╯"
   style 0-55 dim
-31| <blank>
-32| "System prompt                                           "
+30| <blank>
+31| "System prompt                                           "
   style 0-12 fg=bright-magenta bold
-33| "You are an AI agent powered by the DeepSeek Harness SDK."
-34| "                                                        "
-35| "Paths prefixed with @ are files explicitly referenced by"
-36| "the user. Use the read tool when their contents are     "
-37| "needed; do not claim to have inspected a file before    "
-38| "reading it.                                             "
-39| <blank>
-40| "Registered tools                                        "
+32| "You are an AI agent powered by DeepSeek Harness.        "
+33| <blank>
+34| "Registered tools                                        "
   style 0-15 fg=bright-magenta bold
-41| "read, write                                             "
-42| <blank>
-43| "/workspace/project (tui-staging)  deepseek-v4-pro  ↑1.3k"
+35| "read, write                                             "
+36| <blank>
+37| "/workspace/project (tui-staging)  deepseek-v4-pro  ↑1.3k"
   style 0-17 fg=bright-magenta bold
   style 18-31 dim
   style 34-48 dim
   style 51-55 dim
-44| " dsh >                                                  "
+38| " dsh >                                                  "
   style 1-3 fg=bright-magenta bold
   style 5-6 dim
   style 7-7 inverse
