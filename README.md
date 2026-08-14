@@ -22,6 +22,8 @@ npx @deepseek-ai/dsh web
 
 The command starts the Web UI, served at `http://127.0.0.1:3080` by default. See [Web UI guide](docs/user/guide/index.md).
 
+For the interactive terminal, run `dsh tui`; see the [Terminal UI guide](docs/user/guide/tui.md). For one-shot tasks, run `dsh --profile headless "task"`.
+
 ### Run from source
 
 To run from a repository checkout:

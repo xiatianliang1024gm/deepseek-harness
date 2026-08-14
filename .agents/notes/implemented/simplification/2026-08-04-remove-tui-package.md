@@ -34,6 +34,10 @@ Repository searches and generated catalogs contain no TUI package, dependency pa
 
 ## Consequences
 
-DeepSeek Harness has no terminal UI package. Existing imports and `cordis.yml` rows that depend on the package fail instead of being translated. Web remains the shipped interactive surface; ACP, JSON-RPC, and one-shot CLI remain the non-Web entry points.
+The removed package's source is no longer in the tree; existing imports and `cordis.yml` rows that depended on the removed layout fail instead of being translated. The terminal surface shipped again under the profile system as `@deepseek-ai/dsh-tui` plus the `@deepseek-ai/dsh-tui-app` bundle and the `dsh tui` entry (see the [reintroduction decision](../architecture/2026-08-14-tui-reintroduced-as-terminal-surface.md)), so Web and TUI are the shipped interactive surfaces, with ACP, JSON-RPC, and one-shot CLI as the non-interactive entry points.
 
-The provider-neutral command, user-questions, approval, tool-presentation, PTY, and session-projection capabilities remain available to other hosts. Reintroducing a terminal frontend requires a named product or deployment, an explicit package boundary, a concrete interaction provider, and assembled lifecycle and transcript acceptance for that frontend.
+The provider-neutral command, user-questions, approval, tool-presentation, PTY, and session-projection capabilities remain available to other hosts.
+
+## Related
+
+The terminal surface shipped again as the `dsh tui` profile entry; see [the TUI reintroduction decision](../architecture/2026-08-14-tui-reintroduced-as-terminal-surface.md). Its scope is the package return and the current host composition; this note's remaining scope (the SDK project toolchain removal, the generic capability inventory) is unchanged.

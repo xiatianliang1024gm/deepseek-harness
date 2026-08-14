@@ -22,6 +22,8 @@ npx @deepseek-ai/dsh web
 
 该命令会启动 Web UI，默认地址为 `http://127.0.0.1:3080`。详见 [Web UI 指南](docs/user/guide/index.md)。
 
+如需交互式终端，运行 `dsh tui`；参见[终端界面指南](docs/user/guide/tui.md)。如需一次性任务，运行 `dsh --profile headless "task"`。
+
 ### 从源码运行
 
 如需从仓库源码运行：

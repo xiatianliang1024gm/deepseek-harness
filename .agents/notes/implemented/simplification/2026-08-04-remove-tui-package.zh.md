@@ -34,6 +34,10 @@ Status: implemented
 
 ## 后果
 
-DeepSeek Harness 不再提供终端 UI 包。现有 import 和依赖该包的 `cordis.yml` 条目会直接失败，不会得到兼容转换。Web 仍是已交付的交互界面；ACP、JSON-RPC 与一次性 CLI 仍是 Web 之外的入口。
+被移除包的源码已不在树中；现有 import 和依赖旧布局的 `cordis.yml` 条目会直接失败，不会得到兼容转换。终端界面已在 profile 系统下以 `@deepseek-ai/dsh-tui` 加 `@deepseek-ai/dsh-tui-app` bundle 与 `dsh tui` 入口重新交付（见[重新引入决策](../architecture/2026-08-14-tui-reintroduced-as-terminal-surface.md)），因此 Web 与 TUI 是已交付的交互界面，ACP、JSON-RPC 与一次性 CLI 是非交互入口。
 
-提供方无关的命令、用户交互、审批、工具呈现、PTY 与会话投影能力仍可供其他宿主使用。重新引入终端前端时，必须为其提供具名产品或部署、显式包边界、具体交互提供方，以及组装后的生命周期与 transcript（文本记录）验收。
+提供方无关的命令、用户交互、审批、工具呈现、PTY 与会话投影能力仍可供其他宿主使用。
+
+## 相关
+
+终端界面已作为 `dsh tui` profile 入口重新交付；见 [TUI 重新引入决策](../architecture/2026-08-14-tui-reintroduced-as-terminal-surface.md)。其范围是包回归与当前宿主组合；本决策的其余范围（SDK 项目工具链移除、通用能力清单）保持不变。
