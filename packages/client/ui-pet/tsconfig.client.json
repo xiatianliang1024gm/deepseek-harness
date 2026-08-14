@@ -1,0 +1,41 @@
+{
+  "extends": "../../../tsconfig.base.client.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib/types",
+    "tsBuildInfoFile": "lib/tsconfig.client.tsbuildinfo"
+  },
+  "files": [
+    "src/css-modules.d.ts",
+    "src/client/index.ts",
+    "src/client/contract/slots.ts",
+    "src/client/locales.ts",
+    "src/client/overlay.ts",
+    "src/client/petdex.ts",
+    "src/client/PetOverlay.tsx",
+    "src/client/PetPicker.tsx",
+    "src/client/PetSprite.tsx",
+    "src/client/sprite.ts",
+    "src/client/stores.ts"
+  ],
+  "references": [
+    {
+      "path": "../../../vendor/cordis"
+    },
+    {
+      "path": "../locale"
+    },
+    {
+      "path": "../runtime"
+    },
+    {
+      "path": "../ui-layout"
+    },
+    {
+      "path": "../ui-slots"
+    },
+    {
+      "path": "../../runtime-diagnostics/invariants"
+    }
+  ]
+}
