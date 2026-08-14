@@ -1,0 +1,181 @@
+# The dsh-tui-app bundle patch: the terminal surface over the dsh-base layer.
+# Applied after dsh-base's insert; rows here override base rows by id, with
+# the profile's own cordis.patch.yml and any --patch overlays still to come.
+#
+# A patch replaces the targeted row's whole `config`, so each row below
+# restates every key it owns.
+#
+# The TUI is single-session: exactly one `main` agent, bound to a launcher-
+# owned session identity (see `tui-app` below). Its model-facing composition
+# comes from an agent preset — the shipped roster default is `standard` — so
+# the base's process-wide agent-plane rows are disabled exactly as the Web
+# surface disables them, and the preset's standing scope provides the tools,
+# prompt sections, and delegation backends instead.
+
+# ── surface-specific values the base deliberately omits ─────────────────────
+
+- id: system-prompt
+  config:
+    persona: >-
+      You are a coding agent powered by the {{model}} model. Your working directory is {{cwd}}.
+
+# The shared module-reload HMR row stays off; the launcher's watch-only
+# fallback still keeps the user patch layers live until the run exits.
+- id: hmr
+  disabled: true
+
+- id: tools
+  config:
+    # Keep the same temporary process-wide Code Mode opt-in as the Web surface.
+    mode: !!js process.env.DSH_TOOLS_MODE
+
+# ── the agent plane moves behind agent presets ─────────────────────────────
+#
+# Every row below composes what ONE agent contributes to the host registries:
+# its tools, its prompt sections, its delegation backends. The single TUI
+# agent is composed from the `standard` preset (the shipped roster default),
+# so these base rows would double-register their tools beside the preset's
+# standing composition. The reasoning per row is the Web bundle's — see
+# `packages/bundle/web-app/cordis.patch.yml` for the registry-ownership notes
+# that justify which rows stay host-plane and which move.
+
+- id: tool-bash
+  disabled: true
+
+- id: tool-pwsh
+  disabled: true
+
+- id: tool-jobs
+  disabled: true
+
+- id: tool-fs
+  disabled: true
+
+- id: tool-fs-search
+  disabled: true
+
+- id: tool-str-replace-editor
+  disabled: true
+
+- id: skill-filesystem
+  disabled: true
+
+- id: tool-skill
+  disabled: true
+
+- id: tool-goal
+  disabled: true
+
+- id: plan-mode
+  disabled: true
+
+- id: compaction-basic
+  disabled: true
+
+- id: command-compact
+  disabled: true
+
+- id: tool-result-pruner
+  disabled: true
+
+- id: tool-subagent-control
+  disabled: true
+
+- id: tool-subagent-list-agents
+  disabled: true
+
+- id: tool-subagent
+  disabled: true
+
+- id: tool-subagent-fork
+  disabled: true
+
+- id: tool-subagent-report
+  disabled: true
+
+- id: workflow-worker-thread
+  disabled: true
+
+- id: tool-workflow
+  disabled: true
+
+- id: tool-ralph
+  disabled: true
+
+- id: agent-instructions
+  disabled: true
+
+- id: tool-todo
+  disabled: true
+
+- id: tool-web
+  disabled: true
+
+# ── terminal-only host rows ─────────────────────────────────────────────────
+
+- insert:
+    # The preset roster. `config/agent-presets/` ships with the deployment and
+    # is read-only (its entries carry `system` trust); `$DSH_HOME/.agent-presets`
+    # is where a person authors their own. The SHIPPED root is patched in by
+    # apps/cli's composeProfile — the same treatment the web bundle gets.
+    - id: agent-presets
+      name: '@deepseek-ai/dsh-agent-presets'
+      config:
+        default: standard
+
+    # The runtime glue: creates (or resumes) the launcher-bound `main` session
+    # composed from the roster's default preset, then lets the `tui` row below
+    # pick the agent up once it is published.
+    - id: tui-app
+      name: '@deepseek-ai/dsh-tui-app'
+      config: {}
+
+    # The derived query corpus behind `/resume`: exact reads, titles, and
+    # lineage stay available on the base `session-query-sqlite` row (openAt:
+    # never), and this resolver prepares cross-session message context for
+    # `sessionReferenceCard` / the `/resume` preflight.
+    - id: session-reference
+      name: '@deepseek-ai/dsh-session-reference'
+
+    # The projection registry plus its durable checkpoint cache (over the same
+    # storage root the web surface uses): `/resume` reads titles from the
+    # zero-I/O checkpoint row or a tail-only cold read instead of scanning
+    # whole logs, and checkpoints written by either surface serve both.
+    - id: storage
+      name: '@deepseek-ai/dsh-storage'
+
+    - id: storage-json
+      name: '@deepseek-ai/dsh-storage-json'
+      config:
+        root: !!js dshHomePath('storages')
+
+    - id: storage-domain
+      name: '@deepseek-ai/dsh-storage-domain'
+      config:
+        backend: json
+
+    - id: session-projection-cache
+      name: '@deepseek-ai/dsh-session-projection-cache'
+      config:
+        writeEveryEvents: 200
+        writeIntervalMs: 5000
+
+    # Terminal-multiplexer context, mounted only where a terminal exists.
+    - id: tmux-context
+      name: '@deepseek-ai/dsh-tmux-context'
+      config:
+        refreshIntervalMs: 900000
+
+    # The keyboard-backed provider behind ask_user_question and the plan-mode
+    # review, and the front door it renders inside.
+    - id: tui-prompt
+      name: '@deepseek-ai/dsh-tui/prompt'
+
+    # The TUI renders exactly the agent `tui-app` created, reading the same
+    # launcher-owned identity rather than restating one.
+    - id: tui
+      name: '@deepseek-ai/dsh-tui'
+      config:
+        sessionId: !!js ctx.mainSessionId?.id ?? 'main'
+        showReasoning: true
+        maxToolOutputLines: 6
