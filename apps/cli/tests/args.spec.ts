@@ -21,13 +21,20 @@ function exitCode(argv: string[]): number {
 afterEach(() => { vi.restoreAllMocks() })
 
 describe('parseDshArgs', () => {
-  it('routes profile boots and the web alias, handing the rest to the app', () => {
+  it('routes profile boots and the web and tui aliases, handing the rest to the app', () => {
     expect(parse(['--profile', 'tui'])).toEqual({ mode: 'profile', profile: 'tui', patches: [], args: [] })
     expect(parse(['--profile', 'tui', '--patch', 'a.yml', '--patch', 'b.yml']))
       .toEqual({ mode: 'profile', profile: 'tui', patches: ['a.yml', 'b.yml'], args: [] })
     expect(parse(['web'])).toEqual({ mode: 'profile', profile: 'web', patches: [], args: [] })
     expect(parse(['web', '--patch', 'web.yml']))
       .toEqual({ mode: 'profile', profile: 'web', patches: ['web.yml'], args: [] })
+    expect(parse(['tui'])).toEqual({ mode: 'tui', resume: undefined, patches: [], args: [] })
+    expect(parse(['tui', '--patch', 'tui.yml']))
+      .toEqual({ mode: 'tui', resume: undefined, patches: ['tui.yml'], args: [] })
+    expect(parse(['tui', '--resume', 'main-session-x']))
+      .toEqual({ mode: 'tui', resume: 'main-session-x', patches: [], args: [] })
+    expect(parse(['tui', '--resume', 'x', '--patch', 'p.yml', 'inner']))
+      .toEqual({ mode: 'tui', resume: 'x', patches: ['p.yml'], args: ['inner'] })
   })
 
   it('ends the launcher flags at the first token it does not own', () => {
@@ -57,7 +64,7 @@ describe('parseDshArgs', () => {
       .toEqual({ mode: 'plugin', profile: 'tui', args: ['add', '--save-dev', 'x'] })
   })
 
-  it('routes profile and web config dumps', () => {
+  it('routes profile, web, and tui config dumps', () => {
     expect(parse(['--profile', 'web', '--dump-config']))
       .toEqual({ mode: 'dump-config', profile: 'web', defaultOnly: false, patches: [] })
     expect(parse(['--profile', 'web', '--dump-default-config']))
@@ -68,11 +75,14 @@ describe('parseDshArgs', () => {
       .toEqual({ mode: 'dump-config', profile: 'web', defaultOnly: false, patches: [] })
     expect(parse(['web', '--dump-default-config']))
       .toEqual({ mode: 'dump-config', profile: 'web', defaultOnly: true, patches: [] })
+    expect(parse(['tui', '--dump-config', '--patch', 't.yml']))
+      .toEqual({ mode: 'dump-config', profile: 'tui', defaultOnly: false, patches: ['t.yml'] })
+    expect(parse(['tui', '--dump-default-config']))
+      .toEqual({ mode: 'dump-config', profile: 'tui', defaultOnly: true, patches: [] })
   })
 
   it('rejects missing profile, removed flags, and contradictory inputs', () => {
     expect(exitCode([])).toBe(1)
-    expect(exitCode(['tui'])).toBe(1) // an app argument without --profile has no app to reach
     expect(exitCode(['--config', 'c.yml'])).toBe(1) // removed
     expect(exitCode(['-p', 'task'])).toBe(1) // removed
     expect(exitCode(['run', 'task'])).toBe(1) // app-owned task replaced the launcher subcommand
@@ -91,6 +101,9 @@ describe('parseDshArgs', () => {
     // those flags would decide; printing a tree that differs from the same
     // invocation's boot would mislead.
     expect(exitCode(['web', '--dump-config', '--port', '8080'])).toBe(1)
+    expect(exitCode(['tui', '--resume='])).toBe(1)
+    expect(exitCode(['tui', '--dump-config', '--resume', 'abc'])).toBe(1)
+    expect(exitCode(['--profile', 'web', 'tui'])).toBe(1)
     expect(exitCode(['--profile', 'web', '--dump-config', '-h'])).toBe(1)
     expect(exitCode(['plugin', 'add', 'x'])).toBe(1) // --profile required
     expect(exitCode(['plugin', '--profile', 'tui'])).toBe(1) // nothing to forward

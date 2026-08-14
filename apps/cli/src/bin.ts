@@ -37,6 +37,11 @@ switch (invocation.mode) {
     })
     break
   }
+  case 'tui': {
+    const { runTui } = await import('./tui.ts')
+    await runTui(invocation.resume, invocation.patches, invocation.args)
+    break
+  }
   case 'plugin': {
     const { runPlugin } = await import('./plugin.ts')
     process.exit(runPlugin(invocation.profile, invocation.args))

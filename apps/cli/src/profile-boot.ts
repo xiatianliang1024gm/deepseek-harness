@@ -180,6 +180,14 @@ export interface RunProfileOptions {
   patchFiles: readonly string[]
   /** The invocation's inner arguments, handed to the tree through `ctx.cmdlineArgs`. */
   args: readonly string[]
+  /**
+   * Launcher-owned values provided on the boot context before any config-tree
+   * entry mounts, after the environment snapshot and command-line services.
+   * A surface launcher (`web`, `tui`) fixes its app's identity and handoff
+   * hooks here so no `cordis.yml` key can drop them.
+   * @param hostCtx - the booted root context, before any entry mounts.
+   */
+  prepare?: (hostCtx: Context) => void
 }
 
 /**
@@ -256,6 +264,7 @@ export async function runProfile(options: RunProfileOptions): Promise<{ ctx: Con
       args: options.args,
       exit: code => void shutdown.shutdown(code),
     })
+    options.prepare?.(hostCtx)
   })
   app.current = ctx
   // A surface can dispose the whole tree while boot or this post-boot watcher

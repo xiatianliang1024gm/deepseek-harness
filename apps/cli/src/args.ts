@@ -7,10 +7,12 @@
  * their own flag families and print their own `--help` (see
  * `@deepseek-ai/dsh-cmdline`). Launcher flags therefore come first: the first
  * token this parser does not recognize starts the inner arguments, so
- * `dsh --profile tui --resume abc` boots the tui profile with `--resume abc`,
- * and `dsh --profile web -h` prints the web app's help, not this one's.
+ * `dsh web -h` prints the web app's help, not this one's. The `tui` alias is
+ * the exception: its `--resume` is launcher-owned because it fixes the
+ * `main` session's identity, which must exist before the tree boots.
  *
- * `web` is a hardcoded alias for `--profile web`; `plugin` manages a profile's
+ * `web` and `tui` are hardcoded aliases for `--profile web` and `--profile
+ * tui`; `plugin` manages a profile's
  * plugin dependencies by forwarding to pnpm.
  * @module @deepseek-ai/dsh/args
  */
@@ -21,6 +23,17 @@ import { Command, CommanderError } from 'commander'
 interface ProfileInvocation {
   mode: 'profile'
   profile: string
+  /** Extra patch-list overlays applied after the profile's own layer, in argv order. */
+  patches: string[]
+  /** Everything after the launcher's own flags, verbatim, for injected app plugins. */
+  args: string[]
+}
+
+/** Interactive TUI over the `tui` profile. `--resume <id>` rehydrates a persisted session. */
+interface TuiInvocation {
+  mode: 'tui'
+  /** Persisted session id to resume, or `undefined` to mint a fresh one. */
+  resume: string | undefined
   /** Extra patch-list overlays applied after the profile's own layer, in argv order. */
   patches: string[]
   /** Everything after the launcher's own flags, verbatim, for injected app plugins. */
@@ -45,13 +58,18 @@ interface PluginInvocation {
 }
 
 /** The resolved `dsh` invocation. Help, version, and errors exit inside {@link parseDshArgs}. */
-export type DshInvocation = ProfileInvocation | DumpConfigInvocation | PluginInvocation
+export type DshInvocation = ProfileInvocation | TuiInvocation | DumpConfigInvocation | PluginInvocation
 
 /** Launcher flags shared by the default command and the `web` alias. */
 interface BootOptions {
   patch?: string[]
   dumpConfig?: boolean
   dumpDefaultConfig?: boolean
+}
+
+/** Launcher flags of the `tui` alias: `--resume` is launcher-owned because it fixes session identity. */
+interface TuiBootOptions extends BootOptions {
+  resume?: string
 }
 
 /**
@@ -65,9 +83,9 @@ const HELP_EXAMPLES = `
 Examples:
   dsh --profile web                          boot the web profile (same as: dsh web)
   dsh --profile headless "run the tests"     answer one task, print the result, and exit
-  dsh --profile tui --patch ./extra.yml      boot a custom profile with one extra overlay
-  dsh --profile tui --resume <session>       arguments after the launcher flags reach the app
-  dsh --profile web --help                   the web app's own flags and help
+  dsh tui --patch ./extra.yml                boot the tui profile with one extra overlay
+  dsh tui --resume <session>                 resume a persisted session in the terminal
+  dsh web --help                             the web app's own flags and help
   dsh plugin --profile tui add <package>     install a plugin into the tui profile
 `
 
@@ -166,6 +184,30 @@ export function parseDshArgs(argv: readonly string[], version: string): DshInvoc
     .action((args: string[], options: BootOptions) => {
       rejectParentOptions('web')
       resolved = resolveBoot(web, 'web', options, args)
+    })
+
+  const tui = program.command('tui').description('boot the interactive terminal TUI (alias of --profile tui); --resume fixes the session identity')
+  tui
+    .helpOption(false)
+    .allowUnknownOption()
+    .passThroughOptions()
+    .enablePositionalOptions()
+    .argument('[args...]', 'arguments for the terminal app (currently unused)')
+    .option('--resume <session>', 'resume the persisted session with this id instead of minting a fresh one')
+    .option('--patch <path>', 'extra patch-list overlay applied after the profile layer (repeatable)', collect)
+    .option('--dump-config', 'print the composed tui-profile tree (with the user layer and any --patch) and exit')
+    .option('--dump-default-config', 'print the tui profile\'s bundle layers (no user layer) and exit')
+    .action((args: string[], options: TuiBootOptions) => {
+      rejectParentOptions('tui')
+      if (options.resume === '') program.error('error: --resume needs a session id')
+      if (options.dumpConfig !== true && options.dumpDefaultConfig !== true) {
+        resolved = { mode: 'tui', resume: options.resume, patches: options.patch ?? [], args }
+        return
+      }
+      if (options.resume !== undefined) {
+        program.error('error: --resume is not meaningful with a config dump')
+      }
+      resolved = resolveBoot(tui, 'tui', options, args)
     })
 
   const plugin = program.command('plugin').description('manage a profile\'s plugins by forwarding the remaining arguments to pnpm in the profile directory')
