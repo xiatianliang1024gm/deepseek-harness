@@ -183,6 +183,10 @@
     - id: ui-sidebar
       name: '@deepseek-ai/dsh-client-ui-sidebar'
 
+    # Petdex pet overlay: the floating animated companion over the workspace.
+    - id: ui-pet
+      name: '@deepseek-ai/dsh-client-ui-pet'
+
     - id: ui-settings
       name: '@deepseek-ai/dsh-client-ui-settings'
 
