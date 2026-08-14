@@ -180,6 +180,10 @@ export class FakeApiClient implements IApiClient {
     listDirectory: (payload: unknown) => this.record('host.listDirectory', payload, this.onListDirectory(payload)),
     createDirectory: (payload: unknown) => this.record('host.createDirectory', payload, this.onCreateDirectory(payload)),
     openPath: (payload: unknown) => this.record('host.openPath', payload, this.onOpenPath(payload)),
+    balance: (payload: unknown) => this.record('host.balance', payload, Promise.resolve(ok({
+      available: true,
+      entries: [{ currency: 'CNY', totalBalance: '1.00', grantedBalance: '0.00', toppedUpBalance: '1.00' }],
+    }))),
   }
 
   // The archive-set field defaults at the binding below so list stubs keep

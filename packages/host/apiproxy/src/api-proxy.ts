@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdir, stat } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
+import { z } from 'zod'
 import { installModelSelection } from '@deepseek-ai/dsh-agent'
 import type { Agent, ModelSelection, ModelSelectionRef, AgentOptions, AgentStatus } from '@deepseek-ai/dsh-agent'
 import type {} from '@deepseek-ai/dsh-agent-presets/types'
@@ -36,7 +37,7 @@ import {
 import type { PresetBearingSession } from '@deepseek-ai/dsh-agent-presets'
 import type {} from '@deepseek-ai/dsh-tools'
 import type {
-  ApiProxy, ConfigurableProviderView, CredentialView, GoalRef, HistoryEntry, HostFrame,
+  ApiProxy, BalanceView, ConfigurableProviderView, CredentialView, GoalRef, HistoryEntry, HostFrame,
   ModelCatalogFailure, ModelProviderGroup,
   ModelReasoning, MuxFrame, PromptContentPart, QuestionResponsePayload, SessionListMetadata, SessionProjectionsBlock, SessionSearchItem,
   QueuedInboxItem, SessionSummary, SettingsNamespaceView, SubagentAddress, JobView, ToolEventView,
@@ -379,6 +380,62 @@ async function buildModelCatalog(ctx: Context): Promise<{
 /** Wrap an error result echoing the request's rpcId. */
 function err<T>(request: RpcRequest<unknown>, error: RpcError): RpcResponse<T> {
   return { rpcId: request.rpcId, result: { ok: false, error } }
+}
+
+/** DeepSeek balance upstream payload (api.deepseek.com/user/balance). */
+const deepSeekBalanceSchema = z.object({
+  is_available: z.boolean(),
+  balance_infos: z.array(z.object({
+    currency: z.string(),
+    total_balance: z.string(),
+    granted_balance: z.string(),
+    topped_up_balance: z.string(),
+  })),
+})
+
+/** Default credential reference the DeepSeek provider and the balance read share. */
+const DEEPSEEK_API_KEY_REF = 'DEEPSEEK_API_KEY'
+
+/**
+ * Resolve the DeepSeek API key for balance reads: the credentials seam first
+ * (same source as `llm-deepseek`), then the environment. Re-resolved per
+ * call so a changed credential reaches the next read without a restart.
+ */
+async function resolveDeepSeekApiKey(ctx: Context): Promise<string | undefined> {
+  const credentials = ctx.get('credentials')
+  if (credentials !== undefined) {
+    const hit = await credentials.resolve(credentialRef(DEEPSEEK_API_KEY_REF))
+    if (hit !== undefined) return hit.value
+  }
+  const ambient = process.env[DEEPSEEK_API_KEY_REF]
+  return ambient !== undefined && ambient.length > 0 ? ambient : undefined
+}
+
+/**
+ * Fetch and validate the DeepSeek account balance behind one API key.
+ * @param apiKey - the bearer credential for the balance endpoint.
+ * @returns the mapped balance view.
+ */
+async function fetchDeepSeekBalance(apiKey: string): Promise<BalanceView> {
+  const response = await fetch('https://api.deepseek.com/user/balance', {
+    headers: { authorization: `Bearer ${apiKey}`, accept: 'application/json' },
+  })
+  if (!response.ok) {
+    throw new Error(`the DeepSeek balance endpoint answered ${response.status}`)
+  }
+  const parsed = deepSeekBalanceSchema.safeParse(await response.json())
+  if (!parsed.success) {
+    throw new Error('the DeepSeek balance endpoint answered an unexpected payload')
+  }
+  return {
+    available: parsed.data.is_available,
+    entries: parsed.data.balance_infos.map(info => ({
+      currency: info.currency,
+      totalBalance: info.total_balance,
+      grantedBalance: info.granted_balance,
+      toppedUpBalance: info.topped_up_balance,
+    })),
+  }
 }
 
 /**
@@ -3007,6 +3064,26 @@ export function createApiProxy(ctx: Context, defaults: ApiProxyDefaults): ApiPro
 
       async openPath(request, signal) {
         return openPath(request, request.payload.path, signal)
+      },
+
+      async balance(request) {
+        const apiKey = await resolveDeepSeekApiKey(ctx)
+        if (apiKey === undefined) {
+          return err(request, {
+            code: 'internal',
+            message: 'host.balance: no DeepSeek API key configured; store DEEPSEEK_API_KEY through the credentials service or export it in the environment',
+            details: {},
+          })
+        }
+        try {
+          return ok(request, await fetchDeepSeekBalance(apiKey))
+        } catch (error: unknown) {
+          return err(request, {
+            code: 'internal',
+            message: `host.balance: balance lookup failed: ${error instanceof Error ? error.message : String(error)}`,
+            details: {},
+          })
+        }
       },
     },
 

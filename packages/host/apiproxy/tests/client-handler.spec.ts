@@ -78,6 +78,10 @@ function scriptedApi(overrides: {
       listDirectory: r => ok(r, { path: '/t', home: '/t', crumbs: [], entries: [], truncated: false }),
       createDirectory: r => ok(r, { path: '/t/new' }),
       openPath: r => ok(r, { opened: true as const }),
+      balance: r => ok(r, {
+        available: true,
+        entries: [{ currency: 'CNY', totalBalance: '1.00', grantedBalance: '0.00', toppedUpBalance: '1.00' }],
+      }),
       ...overrides.host,
     },
     workspace: {

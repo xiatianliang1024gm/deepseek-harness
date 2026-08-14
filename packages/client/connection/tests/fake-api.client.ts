@@ -146,6 +146,10 @@ export class FakeApiClient implements IApiClient {
     listDirectory: payload => this.record('host.listDirectory', payload, this.onListDirectory(payload)),
     createDirectory: payload => this.record('host.createDirectory', payload, this.onCreateDirectory(payload)),
     openPath: payload => this.record('host.openPath', payload, this.onOpenPath(payload)),
+    balance: payload => this.record('host.balance', payload, Promise.resolve(ok({
+      available: true,
+      entries: [{ currency: 'CNY', totalBalance: '1.00', grantedBalance: '0.00', toppedUpBalance: '1.00' }],
+    }))),
   }
 
   readonly workspace: IApiClient['workspace'] = {

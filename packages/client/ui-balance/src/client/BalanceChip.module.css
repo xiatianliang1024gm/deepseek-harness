@@ -1,0 +1,80 @@
+/* Balance chip: the sidebar footer action. Wide renders a subtle pill with
+   the amount and a refresh affordance; the rail renders a 36px icon button
+   (same geometry as the shell's rail controls). Each occupant owns its
+   geometry and hover chrome — the shell only stacks the foot. */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  margin: 0 2px 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.chip:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.label {
+  flex: none;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.value {
+  flex: none;
+  max-width: 140px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.muted {
+  color: var(--dsw-alias-label-dimmed);
+  font-weight: 400;
+}
+
+.icon {
+  flex: none;
+  color: var(--dsw-alias-label-secondary);
+}
+
+/* Rail icon button: 36x36 control centered in the 56px rail, mirroring the
+   shell's collapsed icon-button geometry. */
+.railButton {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 0 4px;
+  border: none;
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  cursor: pointer;
+}
+
+.railButton:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.railSymbol {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}

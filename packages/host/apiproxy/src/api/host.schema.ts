@@ -3,7 +3,7 @@
  */
 
 import { z } from 'zod'
-import type { DirectoryEntry } from './host.ts'
+import type { BalanceEntry, DirectoryEntry } from './host.ts'
 import type { RequestPayload, ResponseValue } from './rpc-map.ts'
 import type { Wire } from './rpc.schema.ts'
 
@@ -72,3 +72,20 @@ export const hostOpenPathRequestSchema = z.object({
 export const hostOpenPathValueSchema = z.object({
   opened: z.literal(true),
 }) satisfies z.ZodType<Wire<ResponseValue<'host.openPath'>>>
+
+/** host.balance request payload (empty object literal). */
+export const hostBalanceRequestSchema = z.object({}) satisfies z.ZodType<Wire<RequestPayload<'host.balance'>>>
+
+/** One currency row of the host.balance response value. */
+export const balanceEntrySchema = z.object({
+  currency: z.string(),
+  totalBalance: z.string(),
+  grantedBalance: z.string(),
+  toppedUpBalance: z.string(),
+}) satisfies z.ZodType<Wire<BalanceEntry>>
+
+/** host.balance response value. */
+export const hostBalanceValueSchema = z.object({
+  available: z.boolean(),
+  entries: z.array(balanceEntrySchema),
+}) satisfies z.ZodType<Wire<ResponseValue<'host.balance'>>>

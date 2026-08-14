@@ -32,6 +32,26 @@ export interface DirectoryListing {
   truncated: boolean
 }
 
+/** One currency row of the DeepSeek account balance. */
+export interface BalanceEntry {
+  /** ISO 4217 currency code of this row. */
+  currency: string
+  /** Total balance in `currency`, as the provider's decimal string. */
+  totalBalance: string
+  /** Granted (gift) portion of the total, as a decimal string. */
+  grantedBalance: string
+  /** Topped-up portion of the total, as a decimal string. */
+  toppedUpBalance: string
+}
+
+/** host.balance response value: a DeepSeek account balance snapshot. */
+export interface BalanceView {
+  /** Whether the account can currently serve requests (upstream `is_available`). */
+  available: boolean
+  /** Balance rows, one per currency, in upstream order. */
+  entries: BalanceEntry[]
+}
+
 /** Host-level unary methods. */
 export interface HostApi {
   /**
@@ -93,4 +113,13 @@ export interface HostApi {
     request: RpcRequest<{ path: string }>,
     signal: AbortSignal,
   ): Promise<RpcResponse<{ opened: true }>>
+
+  /**
+   * Read the DeepSeek account balance behind the configured API key. The key
+   * resolves through the credentials seam under the default `DEEPSEEK_API_KEY`
+   * reference (fallback: the environment) — the same source the DeepSeek LLM
+   * provider uses; a missing key or an unreachable balance endpoint fails
+   * with `internal` and the diagnostic message.
+   */
+  balance(request: RpcRequest<{}>): Promise<RpcResponse<BalanceView>>
 }

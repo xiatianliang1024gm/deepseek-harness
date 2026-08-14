@@ -263,6 +263,10 @@
     - id: ui-settings-plugins
       name: '@deepseek-ai/dsh-client-ui-settings-plugins'
 
+    # Account balance chip in the sidebar foot over the host.balance RPC.
+    - id: ui-balance
+      name: '@deepseek-ai/dsh-client-ui-balance'
+
     # Plan control: the composer plan seat over the plan projection + /plan channel.
     - id: ui-plan
       name: '@deepseek-ai/dsh-client-ui-plan'
